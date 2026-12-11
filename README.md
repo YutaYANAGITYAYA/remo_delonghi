@@ -1,0 +1,2 @@
+# remo_delonghi
+デロンギのマルチダイナミックヒーターをNature Remoから操作
