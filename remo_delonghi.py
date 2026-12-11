@@ -4,7 +4,7 @@ from datetime import datetime
 from remo import NatureRemoLocalAPI
 
 
-def build_frame(power=1, eco=0, auto=0, elec=3, mode=1, temp=22, light=3,
+def build_frame(power=1, eco=0, auto=0, level=3, mode=1, temp=22, light=3,
                 minute=None, second=None, hour=None, day=1,
                 auto_temp=22, mode1_temp=22, mode2_temp=10, mode3_temp=5):
     """設定値から10バイトのフレームを生成する.
@@ -34,7 +34,7 @@ def build_frame(power=1, eco=0, auto=0, elec=3, mode=1, temp=22, light=3,
     at = temp if auto else auto_temp
     hi6 = 0x0 if power == 0 else (0x5 if auto else mode)
     byte6 = (hi6 << 4) | m3
-    byte7 = (elec << 5) | m2
+    byte7 = (level << 5) | m2
     byte8 = 0x80 | m1 | (0x40 if eco else 0)
     byte9 = (light << 5) | at
     return [0x55, 0x55, 0x55, byte4, byte5, byte6, byte7, byte8, byte9, byte10]
@@ -55,13 +55,13 @@ def main():
     ap.add_argument("--power", type=int, default=1, choices=(0, 1))
     ap.add_argument("--eco", type=int, default=0, choices=(0, 1))
     ap.add_argument("--auto", type=int, default=0, choices=(0, 1))
-    ap.add_argument("--elec", type=int, default=3, choices=(1, 2, 3))
+    ap.add_argument("--level", type=int, default=3, choices=(1, 2, 3))
     ap.add_argument("--mode", type=int, default=1, choices=(1, 2, 3))
-    ap.add_argument("--temp", type=int, default=22, choices=range(10, 29))
+    ap.add_argument("--temp", type=int, default=22, choices=range(5, 29))
     ap.add_argument("--light", type=int, default=3, choices=(1, 2, 3))
     args = ap.parse_args()
 
-    frame = build_frame(args.power, args.eco, args.auto, args.elec, args.mode, args.temp, args.light)
+    frame = build_frame(args.power, args.eco, args.auto, args.level, args.mode, args.temp, args.light)
     message = json.dumps({"format": "us", "freq": 42, "data": frame_to_data(frame)})
     local_api = NatureRemoLocalAPI(args.IP)
     local_api.send_ir_signal(message)
